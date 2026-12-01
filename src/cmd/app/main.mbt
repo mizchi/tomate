@@ -3,13 +3,13 @@ let version = "0.1.0"
 
 ///|
 fn main {
-  let args = @sys.get_cli_args()[1:].to_array()
+  let args = @env.args()[1:].to_owned()
   match args {
     ["--version" | "-v", ..] => println(version)
     ["--help" | "-h", ..] => print_usage()
-    ["run", .. rest] => run_workflow(rest.to_array())
-    ["validate", .. rest] => validate_config(rest.to_array())
-    ["debug", .. rest] => debug_provider(rest.to_array())
+    ["run", .. rest] => run_workflow(rest.to_owned())
+    ["validate", .. rest] => validate_config(rest.to_owned())
+    ["debug", .. rest] => debug_provider(rest.to_owned())
     [] => print_usage()
     _ => println("Unknown command. Use --help for usage.")
   }
@@ -88,14 +88,14 @@ fn run_workflow(args : Array[String]) -> Unit {
   // Read config file
   let json_str = @fs.read_file_to_string(config_file) catch {
     e => {
-      println("Error reading config: \{e}")
+      println("Error reading config: \{@debug.to_string(e)}")
       return
     }
   }
   // Parse config
   let config = @config.parse_piece_config(json_str) catch {
     e => {
-      println("Error parsing config: \{e}")
+      println("Error parsing config: \{@debug.to_string(e)}")
       return
     }
   }
@@ -132,13 +132,13 @@ fn validate_config(args : Array[String]) -> Unit {
   }
   let json_str = @fs.read_file_to_string(config_file) catch {
     e => {
-      println("Error reading config: \{e}")
+      println("Error reading config: \{@debug.to_string(e)}")
       return
     }
   }
   let config = @config.parse_piece_config(json_str) catch {
     e => {
-      println("Validation FAILED: \{e}")
+      println("Validation FAILED: \{@debug.to_string(e)}")
       return
     }
   }
@@ -151,7 +151,7 @@ fn validate_config(args : Array[String]) -> Unit {
   let found = config.movements
     .iter()
     .any(fn(m) { m.name == config.initial_movement })
-  if not(found) {
+  if !found {
     println(
       "  WARNING: initial movement '\{config.initial_movement}' not found in movements",
     )
@@ -164,7 +164,7 @@ fn validate_config(args : Array[String]) -> Unit {
           let target_found = config.movements
             .iter()
             .any(fn(mv) { mv.name == next })
-          if not(target_found) {
+          if !target_found {
             println(
               "  WARNING: rule in '\{m.name}' targets '\{next}' which doesn't exist",
             )
@@ -197,32 +197,34 @@ fn debug_provider(args : Array[String]) -> Unit {
   println("\n[3] Testing claude -p with simple prompt...")
   let cwd = "."
   let provider = @provider.ClaudeProvider::new(cwd, None)
-  let resp = provider.call("", "Reply with exactly: HELLO_FROM_CLAUDE")
+  let resp = @provider.Provider::call(
+    provider, "", "Reply with exactly: HELLO_FROM_CLAUDE",
+  )
   println("  Status: \{resp.status}")
   println("  Content length: \{resp.content.length()}")
   if resp.content.length() > 0 {
     let preview = if resp.content.length() > 200 {
-      resp.content.view(start_offset=0, end_offset=200).to_string() + "..."
+      resp.content.clamped_view(start=0, end=200).to_owned() + "..."
     } else {
       resp.content
     }
     println("  Content: \{preview}")
   }
   match resp.error {
-    Some(e) => println("  Error: \{e}")
+    Some(e) => println("  Error: \{@debug.to_string(e)}")
     None => ()
   }
   // Step 4: Test with system prompt
   println("\n[4] Testing claude -p with system prompt...")
-  let resp2 = provider.call(
-    "You are a test assistant. Always include the tag <rule_0> in your response.",
+  let resp2 = @provider.Provider::call(
+    provider, "You are a test assistant. Always include the tag <rule_0> in your response.",
     "Say hello briefly.",
   )
   println("  Status: \{resp2.status}")
   println("  Content length: \{resp2.content.length()}")
   if resp2.content.length() > 0 {
     let preview = if resp2.content.length() > 200 {
-      resp2.content.view(start_offset=0, end_offset=200).to_string() + "..."
+      resp2.content.clamped_view(start=0, end=200).to_owned() + "..."
     } else {
       resp2.content
     }
@@ -231,7 +233,7 @@ fn debug_provider(args : Array[String]) -> Unit {
     println("  Contains <rule_0>: \{has_tag}")
   }
   match resp2.error {
-    Some(e) => println("  Error: \{e}")
+    Some(e) => println("  Error: \{@debug.to_string(e)}")
     None => ()
   }
 }
@@ -265,7 +267,7 @@ fn make_logging_callbacks() -> @types.EngineCallbacks {
       println("Loop detected: \{name} x\{count}")
     },
     on_cycle_detected: fn(cycle, count) {
-      println("Cycle detected: \{cycle} x\{count}")
+      println("Cycle detected: \{@debug.to_string(cycle)} x\{count}")
     },
   }
 }

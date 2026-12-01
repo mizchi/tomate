@@ -29,7 +29,7 @@ pub fn compose(facets : @types.FacetSet) -> @types.ComposedPrompt {
 
 ///|
 fn join_lines(parts : Array[String]) -> String {
-  let buf = StringBuilder::new()
+  let buf = StringBuilder()
   for i, part in parts {
     if i > 0 {
       buf.write_string("\n\n")
@@ -50,7 +50,7 @@ pub fn compose_with_task(
   } else {
     "<task>\n" + task + "\n</task>"
   }
-  { system_prompt: result.system_prompt, user_message: user_msg }
+  { system_prompt: result.system_prompt, user_message: user_msg, }
 }
 
 ///|
@@ -64,5 +64,5 @@ pub fn compose_with_previous_response(
     previous +
     "\n</previous_response>\n\n" +
     result.user_message
-  { system_prompt: result.system_prompt, user_message: user_msg }
+  { system_prompt: result.system_prompt, user_message: user_msg, }
 }

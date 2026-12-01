@@ -1,29 +1,29 @@
 ///|
 test "Status equality" {
-  assert_eq(Status::Complete, Status::Complete)
-  assert_true(Status::Pending != Status::Complete)
+  assert_eq(@types.Status::Complete, @types.Status::Complete)
+  assert_true(@types.Status::Pending != @types.Status::Complete)
 }
 
 ///|
 test "EngineCallbacks::noop creates valid callbacks" {
-  let cb = EngineCallbacks::noop()
+  let cb = @types.EngineCallbacks::noop()
   (cb.on_movement_start)("test", 0, "instr")
   (cb.on_piece_complete)({
     piece_name: "test",
     current_movement: "m1",
     iteration: 0,
-    movement_outputs: Map::new(),
+    movement_outputs: Map([]),
     last_output: None,
     user_inputs: [],
-    persona_sessions: Map::new(),
-    movement_iterations: Map::new(),
-    status: PieceStatus::Running,
+    persona_sessions: Map([]),
+    movement_iterations: Map([]),
+    status: @types.PieceStatus::Running,
   })
 }
 
 ///|
 test "PieceRule defaults" {
-  let rule : PieceRule = {
+  let rule : @types.PieceRule = {
     condition: "status is done",
     next: Some("next_step"),
     is_ai_condition: false,
@@ -39,22 +39,22 @@ test "PieceRule defaults" {
 
 ///|
 test "AgentResponse creation" {
-  let resp : AgentResponse = {
+  let resp : @types.AgentResponse = {
     persona: "coder",
-    status: Status::Complete,
+    status: @types.Status::Complete,
     content: "done",
     error: None,
     matched_rule_index: Some(0),
-    matched_rule_method: Some(RuleMatchMethod::TagDetect),
+    matched_rule_method: Some(@types.RuleMatchMethod::TagDetect),
   }
-  assert_eq(resp.status, Status::Complete)
+  assert_eq(resp.status, @types.Status::Complete)
   assert_eq(resp.matched_rule_index, Some(0))
 }
 
 // State method tests (migrated from state package)
 
 ///|
-fn make_test_config() -> PieceConfig {
+fn make_test_config() -> @types.PieceConfig {
   {
     name: "test-piece",
     description: None,
@@ -114,7 +114,7 @@ test "create_initial_state" {
   assert_eq(state.piece_name, "test-piece")
   assert_eq(state.current_movement, "plan")
   assert_eq(state.iteration, 0)
-  assert_eq(state.status, PieceStatus::Running)
+  assert_eq(state.status, @types.PieceStatus::Running)
   assert_true(state.last_output is None)
 }
 
@@ -141,9 +141,9 @@ test "increment_movement_iteration" {
 ///|
 test "record_output and get_last_output_content" {
   let state = make_test_config().create_initial_state()
-  let resp : AgentResponse = {
+  let resp : @types.AgentResponse = {
     persona: "planner",
-    status: Status::Complete,
+    status: @types.Status::Complete,
     content: "Here is the plan",
     error: None,
     matched_rule_index: None,
@@ -166,11 +166,11 @@ test "complete and abort" {
   assert_true(state.is_running())
   state.complete()
   assert_false(state.is_running())
-  assert_eq(state.status, PieceStatus::Completed)
+  assert_eq(state.status, @types.PieceStatus::Completed)
 
   let state2 = make_test_config().create_initial_state()
   state2.abort()
-  assert_eq(state2.status, PieceStatus::PieceAborted)
+  assert_eq(state2.status, @types.PieceStatus::PieceAborted)
 }
 
 ///|

@@ -5,7 +5,7 @@ pub fn expand_template(
   template : String,
   variables : Map[String, String],
 ) -> String {
-  let buf = StringBuilder::new()
+  let buf = StringBuilder()
   let len = template.length()
   let chars = template.to_array()
   for i = 0; i < len; {
@@ -20,7 +20,7 @@ pub fn expand_template(
         }
       }
       if end >= 0 {
-        let key = template.view(start_offset=start, end_offset=end).to_string()
+        let key = template.exact_view(start~, end~).to_owned()
         match variables.get(key) {
           Some(val) => buf.write_string(val)
           None => {
@@ -55,7 +55,7 @@ pub fn build_movement_instruction(
   let instructions : Array[String] = [expanded]
   // Append rule instructions so the LLM knows to emit <rule_N> tags
   if movement.rules.length() > 0 {
-    let rule_buf = StringBuilder::new()
+    let rule_buf = StringBuilder()
     rule_buf.write_string(
       "After completing your response, you MUST include exactly one of the following tags to indicate which condition is met:\n",
     )
@@ -88,7 +88,7 @@ pub fn build_judge_instruction(
   rules : Array[@types.PieceRule],
   content : String,
 ) -> String {
-  let buf = StringBuilder::new()
+  let buf = StringBuilder()
   buf.write_string(
     "Evaluate the following content and determine which rule condition is met.\n\n",
   )

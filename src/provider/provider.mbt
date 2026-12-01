@@ -2,7 +2,7 @@
 
 ///|
 pub(open) trait Provider {
-  call(Self, system_prompt : String, user_message : String) -> @types.AgentResponse
+  fn call(Self, system_prompt : String, user_message : String) -> @types.AgentResponse
 }
 
 // Helper: String to null-terminated UTF-8 Bytes for C FFI
@@ -11,7 +11,7 @@ pub(open) trait Provider {
 fn string_to_bytes(s : String) -> Bytes {
   let arr = s.to_array()
   // Allocate for worst case UTF-8 + null terminator
-  let buf = Array::new(capacity=arr.length() * 4 + 1)
+  let buf = Array(capacity=arr.length() * 4 + 1)
   for c in arr {
     let code = c.to_int()
     if code < 0x80 {
@@ -42,7 +42,7 @@ fn bytes_to_string(b : Bytes) -> String {
   if len == 0 {
     return ""
   }
-  let buf = StringBuilder::new()
+  let buf = StringBuilder()
   for i = 0; i < len; {
     let byte0 = b[i].to_int()
     if byte0 < 0x80 {
@@ -98,7 +98,7 @@ pub(all) struct MockProvider {
 
 ///|
 pub fn MockProvider::new() -> MockProvider {
-  { responses: Map::new(), default_response: "Mock response: task completed." }
+  { responses: Map([]), default_response: "Mock response: task completed.", }
 }
 
 ///|
@@ -117,7 +117,7 @@ pub fn MockProvider::set_default(self : MockProvider, content : String) -> Unit 
 }
 
 ///|
-pub impl Provider for MockProvider with call(
+pub impl Provider for MockProvider with fn call(
   self,
   _system_prompt : String,
   user_message : String,
@@ -154,12 +154,12 @@ pub fn ClaudeProvider::new(
   project_cwd : String,
   model : String?,
 ) -> ClaudeProvider {
-  { model, project_cwd }
+  { model, project_cwd, }
 }
 
 ///|
 fn escape_shell_arg(s : String) -> String {
-  let buf = StringBuilder::new()
+  let buf = StringBuilder()
   buf.write_char('\'')
   let chars = s.to_array()
   for c in chars {
@@ -174,7 +174,7 @@ fn escape_shell_arg(s : String) -> String {
 }
 
 ///|
-pub impl Provider for ClaudeProvider with call(
+pub impl Provider for ClaudeProvider with fn call(
   self,
   system_prompt : String,
   user_message : String,

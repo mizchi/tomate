@@ -8,7 +8,7 @@ pub fn execute_movement(
   state : @types.PieceState,
   callbacks : @types.EngineCallbacks,
 ) -> @types.AgentResponse {
-  let variables : Map[String, String] = Map::new()
+  let variables : Map[String, String] = Map([])
   // Add movement iteration to variables
   let move_iter = state.increment_movement_iteration(movement.name)
   variables["movement_iteration"] = move_iter.to_string()
@@ -36,7 +36,7 @@ pub fn execute_movement(
     movement.name,
     @types.PhaseName::Execute,
     response.content,
-    response.status.to_string(),
+    Show::to_string(response.status),
   )
   // Phase 2: Report - write output contracts
   (callbacks.on_phase_start)(
@@ -356,7 +356,7 @@ fn run_team_leader(
 
 ///|
 fn join_contents(contents : Array[String]) -> String {
-  let buf = StringBuilder::new()
+  let buf = StringBuilder()
   for i, c in contents {
     if i > 0 {
       buf.write_string("\n\n---\n\n")

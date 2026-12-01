@@ -2,10 +2,10 @@
 
 ///|
 pub(all) struct LoopDetector {
-  max_consecutive : Int
+  max_consecutive : Int32
   action : @types.LoopAction
   mut last_movement : String?
-  mut consecutive_count : Int
+  mut consecutive_count : Int32
 }
 
 ///|
@@ -29,10 +29,11 @@ pub fn LoopDetector::default() -> LoopDetector {
 }
 
 ///|
+#derive(Eq, Debug)
 pub(all) enum LoopCheckResult {
   Ok
-  Detected(Int) // consecutive count
-} derive(Eq, Show)
+  Detected(Int32) // consecutive count
+}
 
 ///|
 pub fn LoopDetector::record(
@@ -67,24 +68,25 @@ pub fn LoopDetector::reset(self : LoopDetector) -> Unit {
 ///|
 pub(all) struct CycleDetector {
   cycle_pattern : Array[String]
-  threshold : Int
+  threshold : Int32
   mut history : Array[String]
-  mut cycle_count : Int
+  mut cycle_count : Int32
 }
 
 ///|
 pub fn CycleDetector::new(
   cycle_pattern : Array[String],
-  threshold : Int,
+  threshold : Int32,
 ) -> CycleDetector {
-  { cycle_pattern, threshold, history: [], cycle_count: 0 }
+  { cycle_pattern, threshold, history: [], cycle_count: 0, }
 }
 
 ///|
+#derive(Eq, Debug)
 pub(all) enum CycleCheckResult {
   Ok
-  CycleDetected(Int) // cycle count
-} derive(Eq, Show)
+  CycleDetected(Int32) // cycle count
+}
 
 ///|
 pub fn CycleDetector::record(
@@ -123,6 +125,16 @@ pub fn CycleDetector::reset(self : CycleDetector) -> Unit {
 }
 
 ///|
-pub fn CycleDetector::get_cycle_count(self : CycleDetector) -> Int {
+pub fn CycleDetector::get_cycle_count(self : CycleDetector) -> Int32 {
   self.cycle_count
+}
+
+///|
+pub impl Show for LoopCheckResult with fn output(self, logger) {
+  logger.write_string(@debug.to_string(self))
+}
+
+///|
+pub impl Show for CycleCheckResult with fn output(self, logger) {
+  logger.write_string(@debug.to_string(self))
 }

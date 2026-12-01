@@ -1,11 +1,12 @@
 // Config: JSON parsing and Builder DSL for PieceConfig
 
 ///|
+#derive(Debug)
 suberror ConfigError {
   ParseError(String)
   MissingField(String)
   InvalidValue(String)
-} derive(Show)
+}
 
 // JSON parsing helpers
 
@@ -30,7 +31,7 @@ fn get_string_opt(obj : Map[String, Json], key : String) -> String? {
 }
 
 ///|
-fn get_int(obj : Map[String, Json], key : String, default : Int) -> Int {
+fn get_int(obj : Map[String, Json], key : String, default : Int32) -> Int32 {
   match obj.get(key) {
     Some(Json::Number(n, ..)) => n.to_int()
     _ => default
@@ -313,8 +314,8 @@ pub fn parse_piece_config(
 ///|
 pub fn rule(
   condition : String,
-  next? : String? = None,
-  ai? : Bool = false,
+  next~ : String? = None,
+  ai~ : Bool = false,
 ) -> @types.PieceRule {
   {
     condition,
@@ -334,11 +335,11 @@ pub fn rule(
 ///|
 pub fn movement(
   name : String,
-  instruction? : String = "",
-  persona? : String? = None,
-  rules? : Array[@types.PieceRule] = [],
-  edit? : Bool = false,
-  pass_previous? : Bool = false,
+  instruction~ : String = "",
+  persona~ : String? = None,
+  rules~ : Array[@types.PieceRule] = [],
+  edit~ : Bool = false,
+  pass_previous~ : Bool = false,
 ) -> @types.PieceMovement {
   {
     name,
@@ -366,9 +367,9 @@ pub fn movement(
 pub fn piece(
   name : String,
   movements : Array[@types.PieceMovement],
-  initial? : String? = None,
-  max_movements? : Int = 20,
-  loop_detection? : @types.LoopDetectionConfig? = None,
+  initial~ : String? = None,
+  max_movements~ : Int32 = 20,
+  loop_detection~ : @types.LoopDetectionConfig? = None,
 ) -> @types.PieceConfig {
   {
     name,
@@ -382,4 +383,9 @@ pub fn piece(
     loop_detection,
     loop_monitors: None,
   }
+}
+
+///|
+impl Show for ConfigError with fn output(self, logger) {
+  logger.write_string(@debug.to_string(self))
 }

@@ -1,10 +1,11 @@
 // Rule evaluation: tag detection and aggregate condition evaluation
 
 ///|
+#derive(Eq, Debug)
 pub(all) struct RuleMatch {
-  rule_index : Int
+  rule_index : Int32
   match_method : @types.RuleMatchMethod
-} derive(Eq, Show)
+}
 
 // Tag detection: check if content contains <tag_name> markers
 
@@ -15,7 +16,7 @@ fn detect_tag(content : String, tag_name : String) -> Bool {
 }
 
 ///|
-fn detect_rule_tag(content : String, rule_index : Int) -> Bool {
+fn detect_rule_tag(content : String, rule_index : Int32) -> Bool {
   detect_tag(content, "rule_\{rule_index}")
 }
 
@@ -44,7 +45,7 @@ pub fn evaluate_rules(
 ///|
 fn evaluate_aggregate_all(results : Array[Bool]) -> Bool {
   for result in results {
-    if not(result) {
+    if !result {
       return false
     }
   }
@@ -103,4 +104,9 @@ pub fn evaluate_rules_full(
     }
   }
   None
+}
+
+///|
+pub impl Show for RuleMatch with fn output(self, logger) {
+  logger.write_string(@debug.to_string(self))
 }
