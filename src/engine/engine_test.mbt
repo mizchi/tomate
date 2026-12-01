@@ -15,8 +15,8 @@ fn make_rule(condition : String, next : String?) -> @types.PieceRule {
 fn make_movement(
   name : String,
   instruction : String,
-  rules? : Array[@types.PieceRule] = [],
-  pass_previous? : Bool = false,
+  rules~ : Array[@types.PieceRule] = [],
+  pass_previous~ : Bool = false,
 ) -> @types.PieceMovement {
   {
     name,
@@ -44,7 +44,7 @@ fn make_movement(
 fn make_config(
   movements : Array[@types.PieceMovement],
   initial : String,
-  max? : Int = 20,
+  max~ : Int32 = 20,
 ) -> @types.PieceConfig {
   {
     name: "test-piece",
@@ -240,7 +240,7 @@ test "run_piece: cycle detection fires" {
       {
         cycle: ["review", "fix"],
         threshold: 2,
-        judge: { persona: None, instruction_template: None, rules: [] },
+        judge: { persona: None, instruction_template: None, rules: [], },
       },
     ]),
   }

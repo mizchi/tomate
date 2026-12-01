@@ -67,7 +67,7 @@ test "compose_with_task: appends task tag" {
 ///|
 test "compose_with_previous_response: includes previous output" {
   let result = @prompt.compose_with_previous_response(
-    { persona: None, policies: [], knowledge: [], instructions: [] },
+    { persona: None, policies: [], knowledge: [], instructions: [], },
     "Review the code",
     "fn fib(n: Int) -> Int { ... }",
   )

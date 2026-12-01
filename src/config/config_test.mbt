@@ -108,7 +108,7 @@ test "parse_piece_config: movement with all fields" {
 
 ///|
 test "parse_piece_config: invalid JSON" {
-  let result = try? @config.parse_piece_config("not json")
+  let result = Ok(@config.parse_piece_config("not json")) catch { e => Err(e) }
   assert_true(result is Err(_))
 }
 
@@ -116,7 +116,7 @@ test "parse_piece_config: invalid JSON" {
 test "parse_piece_config: missing name" {
   let json =
     #|{"movements": [{"name": "x"}]}
-  let result = try? @config.parse_piece_config(json)
+  let result = Ok(@config.parse_piece_config(json)) catch { e => Err(e) }
   assert_true(result is Err(_))
 }
 
@@ -124,7 +124,7 @@ test "parse_piece_config: missing name" {
 test "parse_piece_config: missing movements" {
   let json =
     #|{"name": "test"}
-  let result = try? @config.parse_piece_config(json)
+  let result = Ok(@config.parse_piece_config(json)) catch { e => Err(e) }
   assert_true(result is Err(_))
 }
 

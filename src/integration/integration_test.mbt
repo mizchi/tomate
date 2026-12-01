@@ -188,7 +188,7 @@ test "integration: cycle detection fires callback" {
       {
         cycle: ["review", "fix"],
         threshold: 2,
-        judge: { persona: None, instruction_template: None, rules: [] },
+        judge: { persona: None, instruction_template: None, rules: [], },
       },
     ]),
   }

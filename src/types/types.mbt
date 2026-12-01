@@ -1,6 +1,7 @@
 // Core enums
 
 ///|
+#derive(Eq, Debug, Hash)
 pub(all) enum Status {
   Pending
   InProgress
@@ -8,70 +9,79 @@ pub(all) enum Status {
   Aborted
   Blocked
   Error
-} derive(Eq, Show, Hash)
+}
 
 ///|
+#derive(Eq, Debug)
 pub(all) enum RuleMatchMethod {
   TagDetect
   AiJudge
   AiJudgeFallback
   Aggregate
   AutoSelect
-} derive(Eq, Show)
+}
 
 ///|
+#derive(Eq, Debug)
 pub(all) enum PermissionMode {
   Readonly
   Edit
   Full
-} derive(Eq, Show)
+}
 
 ///|
+#derive(Eq, Debug)
 pub(all) enum ProviderType {
   Claude
   Mock
-} derive(Eq, Show)
+}
 
 ///|
+#derive(Eq, Debug)
 pub(all) enum PhaseName {
   Execute
   Report
   Judge
-} derive(Eq, Show)
+}
 
 ///|
+#derive(Eq, Debug)
 pub(all) enum AggregateType {
   All
   Any
-} derive(Eq, Show)
+}
 
 ///|
+#derive(Eq, Debug)
 pub(all) enum LoopAction {
   Abort
   Warn
   Ignore
-} derive(Eq, Show)
+}
 
 ///|
+#derive(Eq, Debug)
 pub(all) enum PieceStatus {
   Running
   Completed
   PieceAborted
-} derive(Eq, Show)
+}
 
 // Core structs
 
 ///|
+#derive(Debug)
 pub(all) struct AgentResponse {
   persona : String
   status : Status
   content : String
   error : String?
-  matched_rule_index : Int?
+  matched_rule_index : Int32?
   matched_rule_method : RuleMatchMethod?
-} derive(Show)
+}
 
 ///|
+#derive(Debug)
 pub(all) struct PieceRule {
   condition : String
   next : String?
@@ -80,17 +90,19 @@ pub(all) struct PieceRule {
   is_aggregate_condition : Bool
   aggregate_type : AggregateType?
   aggregate_condition_text : Array[String]?
-} derive(Show)
+}
 
 ///|
+#derive(Debug)
 pub(all) struct OutputContract {
   name : String
   format : String
   use_judge : Bool
   order : String?
-} derive(Show)
+}
 
 ///|
+#derive(Debug)
 pub(all) struct PieceMovement {
   name : String
   description : String?
@@ -110,124 +122,135 @@ pub(all) struct PieceMovement {
   team_leader : TeamLeaderConfig?
   policy_contents : Array[String]?
   knowledge_contents : Array[String]?
-} derive(Show)
+}
 
 ///|
+#derive(Debug)
 pub(all) struct PieceConfig {
   name : String
   description : String?
   movements : Array[PieceMovement]
   initial_movement : String
-  max_movements : Int
+  max_movements : Int32
   loop_detection : LoopDetectionConfig?
   loop_monitors : Array[LoopMonitorConfig]?
-} derive(Show)
+}
 
 // Arpeggio types (TODO: stub)
 
 ///|
+#derive(Debug)
 pub(all) struct ArpeggioMergeConfig {
   strategy : String // "concat" | "custom"
   separator : String?
-} derive(Show)
+}
 
 ///|
+#derive(Debug)
 pub(all) struct ArpeggioConfig {
   source : String
   source_path : String
-  batch_size : Int
+  batch_size : Int32
   template_path : String
   merge : ArpeggioMergeConfig
-  max_retries : Int
+  max_retries : Int32
   output_path : String?
-} derive(Show)
+}
 
 // Loop detection types
 
 ///|
+#derive(Debug)
 pub(all) struct LoopDetectionConfig {
-  max_consecutive_same_step : Int
+  max_consecutive_same_step : Int32
   action : LoopAction
-} derive(Show)
+}
 
 ///|
+#derive(Debug)
 pub(all) struct LoopMonitorRule {
   condition : String
   next : String
-} derive(Show)
+}
 
 ///|
+#derive(Debug)
 pub(all) struct LoopMonitorJudge {
   persona : String?
   instruction_template : String?
   rules : Array[LoopMonitorRule]
-} derive(Show)
+}
 
 ///|
+#derive(Debug)
 pub(all) struct LoopMonitorConfig {
   cycle : Array[String]
-  threshold : Int
+  threshold : Int32
   judge : LoopMonitorJudge
-} derive(Show)
+}
 
 // Team leader types (TODO: stub)
 
 ///|
+#derive(Debug)
 pub(all) struct TeamLeaderConfig {
   persona : String?
-  max_parts : Int
-  timeout_ms : Int
+  max_parts : Int32
+  timeout_ms : Int32
   part_persona : String?
   part_allowed_tools : Array[String]?
   part_edit : Bool
   part_permission_mode : PermissionMode?
-} derive(Show)
+}
 
 // State types
 
 ///|
+#derive(Debug)
 pub(all) struct PieceState {
   mut piece_name : String
   mut current_movement : String
-  mut iteration : Int
+  mut iteration : Int32
   movement_outputs : Map[String, AgentResponse]
   mut last_output : AgentResponse?
   user_inputs : Array[String]
   persona_sessions : Map[String, String]
-  movement_iterations : Map[String, Int]
+  movement_iterations : Map[String, Int32]
   mut status : PieceStatus
-} derive(Show)
+}
 
 // Faceted prompt types
 
 ///|
+#derive(Debug)
 pub(all) struct FacetSet {
   persona : String?
   policies : Array[String]
   knowledge : Array[String]
   instructions : Array[String]
-} derive(Show)
+}
 
 ///|
+#derive(Debug)
 pub(all) struct ComposedPrompt {
   system_prompt : String
   user_message : String
-} derive(Show)
+}
 
 // Engine callbacks (replaces EventEmitter)
 
 ///|
 pub(all) struct EngineCallbacks {
-  on_movement_start : (String, Int, String) -> Unit // (movement_name, iteration, instruction)
+  on_movement_start : (String, Int32, String) -> Unit // (movement_name, iteration, instruction)
   on_movement_complete : (String, AgentResponse, String) -> Unit // (movement_name, response, instruction)
   on_movement_report : (String, String, String) -> Unit // (movement_name, file_path, file_name)
   on_phase_start : (String, PhaseName, String) -> Unit // (movement_name, phase, instruction)
   on_phase_complete : (String, PhaseName, String, String) -> Unit // (movement_name, phase, content, status)
   on_piece_complete : (PieceState) -> Unit
   on_piece_abort : (PieceState, String) -> Unit // (state, reason)
-  on_iteration_limit : (Int, Int) -> Unit // (iteration, max_movements)
-  on_loop_detected : (String, Int) -> Unit // (movement_name, consecutive_count)
-  on_cycle_detected : (Array[String], Int) -> Unit // (cycle, cycle_count)
+  on_iteration_limit : (Int32, Int32) -> Unit // (iteration, max_movements)
+  on_loop_detected : (String, Int32) -> Unit // (movement_name, consecutive_count)
+  on_cycle_detected : (Array[String], Int32) -> Unit // (cycle, cycle_count)
 }
 
 ///|
@@ -254,11 +277,11 @@ pub fn PieceConfig::create_initial_state(self : PieceConfig) -> PieceState {
     piece_name: self.name,
     current_movement: self.initial_movement,
     iteration: 0,
-    movement_outputs: Map::new(),
+    movement_outputs: Map([]),
     last_output: None,
     user_inputs: [],
-    persona_sessions: Map::new(),
-    movement_iterations: Map::new(),
+    persona_sessions: Map([]),
+    movement_iterations: Map([]),
     status: PieceStatus::Running,
   }
 }
@@ -287,7 +310,7 @@ pub fn PieceState::increment_iteration(self : PieceState) -> Unit {
 pub fn PieceState::increment_movement_iteration(
   self : PieceState,
   movement_name : String,
-) -> Int {
+) -> Int32 {
   let current = self.movement_iterations.get(movement_name).unwrap_or(0)
   let next = current + 1
   self.movement_iterations[movement_name] = next
@@ -335,3 +358,117 @@ pub fn PieceState::get_last_output_content(self : PieceState) -> String? {
   }
 }
 
+///|
+pub impl Show for Status with fn output(self, logger) {
+  logger.write_string(@debug.to_string(self))
+}
+
+///|
+pub impl Show for RuleMatchMethod with fn output(self, logger) {
+  logger.write_string(@debug.to_string(self))
+}
+
+///|
+pub impl Show for PermissionMode with fn output(self, logger) {
+  logger.write_string(@debug.to_string(self))
+}
+
+///|
+pub impl Show for ProviderType with fn output(self, logger) {
+  logger.write_string(@debug.to_string(self))
+}
+
+///|
+pub impl Show for PhaseName with fn output(self, logger) {
+  logger.write_string(@debug.to_string(self))
+}
+
+///|
+pub impl Show for AggregateType with fn output(self, logger) {
+  logger.write_string(@debug.to_string(self))
+}
+
+///|
+pub impl Show for LoopAction with fn output(self, logger) {
+  logger.write_string(@debug.to_string(self))
+}
+
+///|
+pub impl Show for PieceStatus with fn output(self, logger) {
+  logger.write_string(@debug.to_string(self))
+}
+
+///|
+pub impl Show for AgentResponse with fn output(self, logger) {
+  logger.write_string(@debug.to_string(self))
+}
+
+///|
+pub impl Show for PieceRule with fn output(self, logger) {
+  logger.write_string(@debug.to_string(self))
+}
+
+///|
+pub impl Show for OutputContract with fn output(self, logger) {
+  logger.write_string(@debug.to_string(self))
+}
+
+///|
+pub impl Show for PieceMovement with fn output(self, logger) {
+  logger.write_string(@debug.to_string(self))
+}
+
+///|
+pub impl Show for PieceConfig with fn output(self, logger) {
+  logger.write_string(@debug.to_string(self))
+}
+
+///|
+pub impl Show for ArpeggioMergeConfig with fn output(self, logger) {
+  logger.write_string(@debug.to_string(self))
+}
+
+///|
+pub impl Show for ArpeggioConfig with fn output(self, logger) {
+  logger.write_string(@debug.to_string(self))
+}
+
+///|
+pub impl Show for LoopDetectionConfig with fn output(self, logger) {
+  logger.write_string(@debug.to_string(self))
+}
+
+///|
+pub impl Show for LoopMonitorRule with fn output(self, logger) {
+  logger.write_string(@debug.to_string(self))
+}
+
+///|
+pub impl Show for LoopMonitorJudge with fn output(self, logger) {
+  logger.write_string(@debug.to_string(self))
+}
+
+///|
+pub impl Show for LoopMonitorConfig with fn output(self, logger) {
+  logger.write_string(@debug.to_string(self))
+}
+
+///|
+pub impl Show for TeamLeaderConfig with fn output(self, logger) {
+  logger.write_string(@debug.to_string(self))
+}
+
+///|
+pub impl Show for PieceState with fn output(self, logger) {
+  logger.write_string(@debug.to_string(self))
+}
+
+///|
+pub impl Show for FacetSet with fn output(self, logger) {
+  logger.write_string(@debug.to_string(self))
+}
+
+///|
+pub impl Show for ComposedPrompt with fn output(self, logger) {
+  logger.write_string(@debug.to_string(self))
+}

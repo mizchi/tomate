@@ -3,10 +3,9 @@ import {
   "mizchi/tomate/engine",
   "mizchi/tomate/config",
   "mizchi/tomate/provider",
-  "moonbitlang/x/sys",
+  "moonbitlang/core/env",
+  "moonbitlang/core/debug",
   "moonbitlang/x/fs",
 }
 
-options(
-  "is-main": true,
-)
+pkgtype(kind: "executable")

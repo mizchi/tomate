@@ -23,7 +23,7 @@ test "evaluate_rules: matches first tag" {
   let result = @eval.evaluate_rules(rules, "The code is <rule_1> for changes")
   assert_eq(
     result,
-    Some({ rule_index: 1, match_method: @types.RuleMatchMethod::TagDetect }),
+    Some({ rule_index: 1, match_method: @types.RuleMatchMethod::TagDetect, }),
   )
 }
 
@@ -69,7 +69,7 @@ test "evaluate_rules: prefers first matching tag" {
   let result = @eval.evaluate_rules(rules, "<rule_0> and <rule_1>")
   assert_eq(
     result,
-    Some({ rule_index: 0, match_method: @types.RuleMatchMethod::TagDetect }),
+    Some({ rule_index: 0, match_method: @types.RuleMatchMethod::TagDetect, }),
   )
 }
 
@@ -115,7 +115,7 @@ test "evaluate_rules_full: tag detection takes priority" {
   let result = @eval.evaluate_rules_full(rules, "<rule_0>", Some([[true]]))
   assert_eq(
     result,
-    Some({ rule_index: 0, match_method: @types.RuleMatchMethod::TagDetect }),
+    Some({ rule_index: 0, match_method: @types.RuleMatchMethod::TagDetect, }),
   )
 }
 
@@ -139,6 +139,6 @@ test "evaluate_rules_full: falls back to aggregate" {
   )
   assert_eq(
     result,
-    Some({ rule_index: 0, match_method: @types.RuleMatchMethod::Aggregate }),
+    Some({ rule_index: 0, match_method: @types.RuleMatchMethod::Aggregate, }),
   )
 }
